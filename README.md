@@ -58,6 +58,7 @@ requests anywhere in `game/`.
 
 Screenshot staging is reproducible with query parameters, e.g.
 `game/index.html?shot=mid&seed=7` (`title`, `mid`, `late`, `win`).
+The four captures in `screenshots/` were staged exactly this way.
 
 ## Verification
 
