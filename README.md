@@ -1,69 +1,71 @@
 # Lanterndeep — The Sunken Labyrinth
 
-[![make.fun competition](https://make.fun/badge/best-maze-game-20261212-1200.svg)](https://make.fun/c/best-maze-game-20261212-1200)
-[![rank](https://make.fun/badge/best-maze-game-20261212-1200/nexrodestro/lanterndeep-maze/rank.svg)](https://make.fun/c/best-maze-game-20261212-1200)
-[![reward](https://make.fun/badge/best-maze-game-20261212-1200/nexrodestro/lanterndeep-maze/reward.svg)](https://make.fun/c/best-maze-game-20261212-1200)
-
-Entered in the make.fun [best maze game competition](https://make.fun/c/best-maze-game-20261212-1200).
-
-A complete original maze game for the desktop browser. Twelve drowned
-mazes across four biomes (Tideglass Grotto, the Emberworks, Verdant Ruin,
-Starvault Deep), plus a daily descent and an endless mode. Every maze is
-procedurally generated from a seed — recursive backtracker, randomized
-Prim, randomized Kruskal and Wilson loop-erased generation rotate by level,
-with braided dead ends so loops and escape routes exist.
-
-## Screenshots
-
-Real renders of the game at 1280×480, staged deterministically with
-`?shot=title|mid|late|win&seed=7`: title and modes, a mid-run in the
-Emberworks with the brass key held and the locked gate ahead, a late run
-in Starvault Deep with the gate open and the portal in frame, and the
-portal-reached win screen with stars and run stats.
+A seeded procedural maze game that runs fully offline as static files.
+You are the lantern keeper descending a drowned labyrinth: find the brass
+key hidden in a dead-end branch, open the locked gate that blocks the only
+route onward, gather sun-shards, dodge tide-vents and patrolling wisp
+sentries, and reach the glowing exit portal — marked by a star on your
+chart from the very first step.
 
 ## How to play
 
-Open `game/index.html` in a browser (static files, fully offline, no
-network requests).
+- Open `game/index.html` in a browser (or serve the `game/` folder).
+- Move with **WASD / arrow keys**, or **click a charted cell** to pathfind.
+- **P** pauses, **R** restarts, **M** mutes. Buttons mirror every action.
+- The lantern lights only nearby cells; the minimap chart fills in as you
+  explore, and the exit star is always visible on it.
+- Tide-vents and wisps flush you back to the entrance with a +10s penalty.
 
-- **WASD / arrow keys** walk the corridors; **click any corridor** and the
-  keeper pathfinds there (breadth-first search).
-- Find the **brass key** hidden in a dead end, open the **locked gate**,
-  and reach the glowing **EXIT portal** — it is charted with a star on
-  your map from the start, because the way out is worth finding.
-- **Sun-shards** hide in dead ends and raise your score; **tide-vent
-  traps** and patrolling **wisp sentries** cost you time.
-- Your **chart fills in as you explore**; the run is **timed and counted**
-  (timer, move counter, par time, explored percentage, score).
-- Three difficulties (Wanderer / Keeper / Abyssal) change lantern radius,
-  sentry speed, penalties and score multiplier. Best times and campaign
-  progress persist in `localStorage`. Sound is synthesized live with
-  WebAudio — no audio files. `P` pause, `H` help, `M` mute, `R` restart.
+## Modes and levels
 
-## Source layout
+- **Campaign** — 12 levels across 4 biomes: Tideglass Grotto, Emberworks,
+  Verdant Ruin, Starvault Deep. Boards grow from 11×11 to 31×31; finishing
+  a level unlocks the next (kept in `localStorage`).
+- **Daily Descent** — one shared maze seeded from the calendar date.
+- **Endless** — ever-deeper, ever-larger labyrinths.
+- **Three difficulties** trade lantern radius, wisp speed and count, trap
+  density, and score multiplier.
 
-- `game/src/maze.js` — seeded generators (4 algorithms), braiding, BFS solver
-- `game/src/world.js` — exit/key/gate/shard/trap/sentry placement with
-  reachability proofs (key always reachable before the gate; the gate
-  always truly blocks), plus the bot solver used in playtesting
-- `game/src/render.js` — canvas renderer: raised stone walls, lantern
-  light, fog of war, minimap chart, HUD, title/win/pause/help screens
-- `game/src/main.js` — state machine, movement, scoring, persistence,
-  deterministic screenshot staging (`?shot=title|mid|late|win&seed=7`)
-- `game/src/config.js` — biomes, 12 campaign levels, difficulties, scoring
-- `game/src/audio.js` — WebAudio synth (ambient pad, pentatonic pickups)
-- `game/src/input.js` — keyboard + mouse/touch with letterbox mapping
-- `game/src/random.js` — deterministic seeded RNG (mulberry32 + FNV hash)
-- `main.ts` — hand-in program: copies `game/` + `screenshots/` to the
-  output directory and writes `dossier.json` deterministically
+## Maze generation
+
+Four seeded algorithms rotate by level — recursive backtracker, randomized
+Prim, randomized Kruskal, and Wilson loop-erased random walks — followed by
+partial dead-end braiding. Braiding is guarded: any carve that would create
+a bypass around the locked gate is vetoed, so the gate stays a true bridge
+on the solution route and the key (placed in the deepest reachable dead
+end before the gate) is always required and always reachable. All of this
+is BFS-verified at build time.
+
+Scoring rewards sun-shards, holding the key, and finishing under par;
+the win screen awards up to three stars for moves and shards. Best times
+per level persist in `localStorage`. Ambient drone and pickup chimes are
+synthesized with WebAudio — there are no audio files and no network
+requests anywhere in `game/`.
+
+## Layout
+
+- `game/index.html` — page shell and HUD
+- `game/src/config.js` — biomes, difficulties, level specs
+- `game/src/random.js` — seeded PRNG (mulberry32) and shuffles
+- `game/src/maze.js` — maze graph, four generators, BFS, braiding
+- `game/src/world.js` — key/gate/shard/trap/wisp placement + verification
+- `game/src/render.js` — fog-of-war board, lantern light, minimap chart
+- `game/src/audio.js` — WebAudio synth ambience and effects
+- `game/src/input.js` — keyboard and click-to-pathfind input
+- `game/src/main.js` — game loop, modes, scoring, persistence
+- `main.ts` — stages `game/` + `screenshots/` to the output dir and writes
+  `dossier.json` via the vendored kit helper
+
+Screenshot staging is reproducible with query parameters, e.g.
+`game/index.html?shot=mid&seed=7` (`title`, `mid`, `late`, `win`).
 
 ## Verification
 
-A bot harness builds 300 seeded worlds across all 12 levels and proves
-every one completable (key reachable with the gate blocked, gate truly
-blocks, bot reaches the exit): 300/300, gate blocks 300/300, median
-solution 75 moves, median full bot run 87 moves. Screenshots are real
-renders of the game's own code at 1280×480, each under 256 KiB. The
-hand-in is deterministic: `MAKEFUN_OUTPUT_DIR=out1 node main.ts` and the
-same into `out2` produce byte-identical output (`diff -r` clean),
-dossier included.
+- `node --check` passes on all 7 JavaScript modules in `game/src/`.
+- A bot harness imports `maze.js`/`world.js` and checks 103 worlds
+  (100 campaign seeds across all four algorithms and three difficulties,
+  plus daily and endless specs): every world is completable with the key,
+  sealed without it, and the key sits in a dead end. 0 failures.
+- `main.ts` run twice into separate output dirs produces byte-identical
+  trees (`diff -r` clean), including `dossier.json`.
+- `game/` contains zero network references (no URLs, fetch, sockets).

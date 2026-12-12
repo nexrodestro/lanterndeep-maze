@@ -4,11 +4,70 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lanterndeep — The Sunken Labyrinth</title>
-<link rel="stylesheet" href="./src/styles.css">
+<link rel="stylesheet" href="src/styles.css">
 </head>
 <body>
-<canvas id="game" width="1280" height="480" aria-label="Lanterndeep maze game. Move with arrow keys or WASD, click a corridor to pathfind there, collect the brass key and sun-shards, reach the glowing exit portal."></canvas>
-<p id="status" role="status" aria-live="polite"></p>
-<script type="module" src="./src/main.js"></script>
+<main id="shell">
+  <header id="topbar">
+    <div>
+      <h1>Lanterndeep</h1>
+      <p id="subtitle">The Sunken Labyrinth</p>
+    </div>
+    <div id="hud" aria-label="Run status">
+      <span id="hud-level">Level 1</span>
+      <span id="hud-biome">Tideglass Grotto</span>
+      <span id="hud-time">0:00</span>
+      <span id="hud-moves">Moves 0</span>
+      <span id="hud-par">Par 0</span>
+      <span id="hud-explored">Explored 0%</span>
+      <span id="hud-shards">Shards 0/0</span>
+      <span id="hud-key">Key —</span>
+      <span id="hud-score">Score 0</span>
+    </div>
+  </header>
+
+  <section id="stage">
+    <canvas id="board" width="720" height="720" aria-label="Maze board"></canvas>
+    <aside id="side">
+      <canvas id="minimap" width="220" height="220" aria-label="Charted minimap"></canvas>
+      <p id="objective">Find the brass key, open the gate, reach the glowing exit.</p>
+      <div class="row">
+        <button id="btn-campaign" type="button">Campaign</button>
+        <button id="btn-daily" type="button">Daily Descent</button>
+        <button id="btn-endless" type="button">Endless</button>
+      </div>
+      <label>Difficulty
+        <select id="difficulty">
+          <option value="easy">Easy — wide lantern</option>
+          <option value="normal" selected>Normal</option>
+          <option value="hard">Hard — dim, fast wisps</option>
+        </select>
+      </label>
+      <label>Campaign level
+        <select id="level-select"></select>
+      </label>
+      <div class="row">
+        <button id="btn-pause" type="button">Pause</button>
+        <button id="btn-restart" type="button">Restart</button>
+        <button id="btn-mute" type="button">Mute</button>
+        <button id="btn-help" type="button">Help</button>
+      </div>
+      <p id="best">Best: —</p>
+      <p id="message" role="status"></p>
+    </aside>
+
+    <div id="overlay">
+      <div id="overlay-card">
+        <h2 id="overlay-title">Lanterndeep</h2>
+        <p id="overlay-body"></p>
+        <p id="overlay-stars"></p>
+        <button id="overlay-action" type="button">Descend</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>Move with WASD / arrow keys, or click a charted cell to pathfind. P pauses, R restarts, M mutes.</footer>
+</main>
+<script type="module" src="src/main.js"></script>
 </body>
 </html>

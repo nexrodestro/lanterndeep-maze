@@ -1,30 +1,58 @@
-// Lanterndeep campaign data: four sunken biomes, twelve hand-tuned levels,
-// three difficulties. Pure data — generation, rendering and scoring read it.
-export const VIEW = { width: 1280, height: 480, mazeWidth: 944, hudX: 944, cell: 47 };
+// Static tuning for Lanterndeep: biomes, campaign shape, difficulty knobs.
 export const BIOMES = [
-  { id: 'tideglass', name: 'Tideglass Grotto', floorA: '#14505e', floorB: '#0f4250', wallTop: '#2e7d8c', wallFace: '#174b5c', wallEdge: '#57c7d4', accent: '#ffd76a', glow: '#7ff3e2', mote: '#b8fff2', deep: '#04141c' },
-  { id: 'emberworks', name: 'The Emberworks', floorA: '#4d281b', floorB: '#402016', wallTop: '#8c4a2e', wallFace: '#5c2c17', wallEdge: '#e08a4c', accent: '#ffe08a', glow: '#ffb35c', mote: '#ffd9a8', deep: '#160806' },
-  { id: 'verdant', name: 'Verdant Ruin', floorA: '#1f4729', floorB: '#193a21', wallTop: '#3f7d46', wallFace: '#234d2c', wallEdge: '#7cc46a', accent: '#fff3a0', glow: '#b6ff8a', mote: '#e2ffc8', deep: '#06140a' },
-  { id: 'starvault', name: 'Starvault Deep', floorA: '#32245c', floorB: '#281c4c', wallTop: '#5b4a9c', wallFace: '#362a63', wallEdge: '#a58cff', accent: '#ffe9a8', glow: '#c9b8ff', mote: '#efe8ff', deep: '#0a0618' },
+  { name: "Tideglass Grotto", floor: "#12303a", floorDim: "#0a1d24", wall: "#3fa7b8", accent: "#8ff3ff", glow: "#c8fbff" },
+  { name: "Emberworks", floor: "#38201a", floorDim: "#211310", wall: "#c96a3b", accent: "#ffb36b", glow: "#ffe3b3" },
+  { name: "Verdant Ruin", floor: "#1c3320", floorDim: "#101f13", wall: "#5fae62", accent: "#b6ff9e", glow: "#e4ffd2" },
+  { name: "Starvault Deep", floor: "#241b3d", floorDim: "#150f27", wall: "#8a6fe8", accent: "#d3b8ff", glow: "#f1e6ff" },
 ];
-// algorithm rotates so each biome feels structurally different to walk.
-export const CAMPAIGN_LEVELS = [
-  { name: 'First Descent', biome: 0, cols: 21, rows: 13, algorithm: 'backtracker', braid: 0.04, shards: 5, traps: 2, sentries: 0, parSeconds: 95 },
-  { name: 'Shell Galleries', biome: 0, cols: 25, rows: 15, algorithm: 'prim', braid: 0.05, shards: 6, traps: 3, sentries: 1, parSeconds: 95 },
-  { name: 'The Drowned Gate', biome: 0, cols: 29, rows: 17, algorithm: 'kruskal', braid: 0.05, shards: 7, traps: 4, sentries: 1, parSeconds: 120 },
-  { name: 'Cinder Stair', biome: 1, cols: 27, rows: 17, algorithm: 'backtracker', braid: 0.06, shards: 7, traps: 5, sentries: 1, parSeconds: 120 },
-  { name: 'Furnace Loops', biome: 1, cols: 31, rows: 19, algorithm: 'prim', braid: 0.08, shards: 8, traps: 6, sentries: 2, parSeconds: 115 },
-  { name: 'Magma Heart', biome: 1, cols: 33, rows: 19, algorithm: 'wilson', braid: 0.06, shards: 9, traps: 7, sentries: 2, parSeconds: 140 },
-  { name: 'Rootbound Halls', biome: 2, cols: 31, rows: 19, algorithm: 'kruskal', braid: 0.07, shards: 9, traps: 6, sentries: 2, parSeconds: 130 },
-  { name: 'Firefly Hollow', biome: 2, cols: 35, rows: 21, algorithm: 'wilson', braid: 0.08, shards: 10, traps: 8, sentries: 3, parSeconds: 145 },
-  { name: 'The Overgrown Crown', biome: 2, cols: 37, rows: 21, algorithm: 'prim', braid: 0.08, shards: 11, traps: 9, sentries: 3, parSeconds: 135 },
-  { name: 'Vault of Small Stars', biome: 3, cols: 35, rows: 21, algorithm: 'backtracker', braid: 0.07, shards: 11, traps: 9, sentries: 3, parSeconds: 150 },
-  { name: 'Comet Catacombs', biome: 3, cols: 39, rows: 23, algorithm: 'kruskal', braid: 0.09, shards: 12, traps: 11, sentries: 4, parSeconds: 160 },
-  { name: 'Lanterndeep Heart', biome: 3, cols: 43, rows: 25, algorithm: 'wilson', braid: 0.09, shards: 14, traps: 13, sentries: 5, parSeconds: 175 },
-];
+
+export const ALGORITHMS = ["backtracker", "prim", "kruskal", "wilson"];
+
 export const DIFFICULTIES = {
-  wanderer: { label: 'Wanderer', sentrySpeed: 0.55, trapPenaltySeconds: 3, lanternRadius: 4.6, scoreMultiplier: 1 },
-  keeper: { label: 'Keeper', sentrySpeed: 0.85, trapPenaltySeconds: 5, lanternRadius: 3.9, scoreMultiplier: 1.5 },
-  abyssal: { label: 'Abyssal', sentrySpeed: 1.2, trapPenaltySeconds: 8, lanternRadius: 3.2, scoreMultiplier: 2.25 },
+  easy: { label: "Easy", lantern: 4.2, wispStepMs: 620, wispBonus: 0, trapBonus: 0, scoreMult: 1 },
+  normal: { label: "Normal", lantern: 3.4, wispStepMs: 480, wispBonus: 1, trapBonus: 2, scoreMult: 2 },
+  hard: { label: "Hard", lantern: 2.7, wispStepMs: 360, wispBonus: 2, trapBonus: 4, scoreMult: 3 },
 };
-export const SCORE_RULES = { shard: 150, key: 300, door: 200, exploredPercent: 12, parBonusPerSecond: 10, moveEfficiencyBonus: 400 };
+
+export const CAMPAIGN_LEVELS = 12;
+
+// One campaign level: three levels per biome, maze algorithm rotates,
+// board grows two cells every level up to a 31x31 cap.
+export function campaignLevel(level) {
+  const n = Math.max(1, Math.min(CAMPAIGN_LEVELS, level | 0));
+  const size = Math.min(31, 11 + (n - 1) * 2);
+  return {
+    mode: "campaign",
+    level: n,
+    width: size,
+    height: size,
+    biome: BIOMES[Math.floor((n - 1) / 3)],
+    algorithm: ALGORITHMS[(n - 1) % ALGORITHMS.length],
+    seed: 1000 + n * 7919,
+    shards: 3 + Math.floor(n / 2),
+    traps: 2 + n,
+    wisps: Math.floor(n / 3),
+    braid: 0.22,
+  };
+}
+
+export function dailyLevel(date = new Date()) {
+  const stamp = date.getFullYear() * 10000 + (date.getMonth() + 1) * 100 + date.getDate();
+  return {
+    mode: "daily", level: 1, width: 23, height: 23,
+    biome: BIOMES[stamp % BIOMES.length],
+    algorithm: ALGORITHMS[stamp % ALGORITHMS.length],
+    seed: stamp, shards: 8, traps: 10, wisps: 3, braid: 0.25,
+  };
+}
+
+export function endlessLevel(depth, seed) {
+  const size = Math.min(35, 13 + depth * 2);
+  return {
+    mode: "endless", level: depth, width: size, height: size,
+    biome: BIOMES[(depth - 1) % BIOMES.length],
+    algorithm: ALGORITHMS[(depth - 1) % ALGORITHMS.length],
+    seed, shards: 4 + depth, traps: 4 + depth * 2,
+    wisps: Math.min(6, 1 + Math.floor(depth / 2)), braid: 0.25,
+  };
+}
