@@ -13,6 +13,14 @@ procedurally generated from a seed — recursive backtracker, randomized
 Prim, randomized Kruskal and Wilson loop-erased generation rotate by level,
 with braided dead ends so loops and escape routes exist.
 
+## Screenshots
+
+Real renders of the game at 1280×480, staged deterministically with
+`?shot=title|mid|late|win&seed=7`: title and modes, a mid-run in the
+Emberworks with the brass key held and the locked gate ahead, a late run
+in Starvault Deep with the gate open and the portal in frame, and the
+portal-reached win screen with stars and run stats.
+
 ## How to play
 
 Open `game/index.html` in a browser (static files, fully offline, no
